@@ -1,0 +1,149 @@
+{%- comment -%} ── PREVIOUSLY BOUGHT ── {%- endcomment -%}
+{%- if customer -%}
+  {% style %}
+    #shopify-section-{{ section.id }} {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+    .custom-pdp__prev-bought .main-product-slider .swiper-slide{
+        height: auto;
+    }
+    @media (max-width: 768px){
+      #shopify-section-{{ section.id }} {
+          padding-top: {{ section.settings.mobile_padding_top }}px;
+          padding-bottom: {{ section.settings.mobile_padding_bottom }}px;
+      }
+    }
+  {% endstyle %}
+
+  {%- assign bought_handles = '' -%}
+  {%- assign bought_products = '' -%}
+
+  {%- for order in customer.orders limit: 10 -%}
+    {%- for line_item in order.line_items -%}
+      {%- assign lp = line_item.product -%}
+      {%- if lp != blank -%}
+        {%- unless lp.tags contains 'pdp-hidden' -%}
+          {%- if lp.handle != product.handle -%}
+            {%- unless bought_handles contains lp.handle -%}
+              {%- assign bought_handles = bought_handles | append: lp.handle | append: ',' -%}
+              {%- assign bought_products = bought_products | append: lp.handle | append: '|' -%}
+            {%- endunless -%}
+          {%- endif -%}
+        {%- endunless -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endfor -%}
+
+  {%- assign final_array = bought_products | split: '|' -%}
+
+  {%- if final_array.size > 0 -%}
+    <div class="custom-pdp__prev-bought custom-page-width">
+      <div class="main-product-slider">
+        <h2 class="title custom-pdp__prev-bought-title">{{ section.settings.heading }}</h2>
+
+        <div class="swiper custom-pdp__prev-swiper" id="prevBoughtSwiper-{{ section.id }}">
+          <div class="swiper-wrapper">
+            {%- for handle in final_array limit: 8 -%}
+              {%- if handle != blank -%}
+                {%- assign pb_product = all_products[handle] -%}
+                {%- if pb_product != blank -%}
+                  <div class="swiper-slide">
+                    {%- render 'new-product-card', product: pb_product -%}
+                  </div>
+                {%- endif -%}
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+        </div>
+        <div class="swiper-button-prev custom-pdp__prev-btn-prev">
+          <svg width="39" height="40" viewBox="0 0 39 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M33.3884 32.8119L33.5256 32.6355L33.5317 32.6164C35.4211 30.7299 36.8686 27.6581 37.768 24.5595C38.6975 21.3567 39.1148 17.8728 38.7133 15.2209L38.7125 15.2144L38.7117 15.208C37.3533 6.82254 31.0887 1.01671 22.83 0.00919464L22.7545 0H22.6786C15.1071 0.000399768 7.16124 2.36086 2.24651 9.2333C0.287319 11.8179 -0.0406548 14.4283 0.00373608 17.0369C0.0176447 17.8528 0.0703629 18.7167 0.122749 19.5736C0.151149 20.0384 0.179383 20.5012 0.201204 20.953C0.265333 22.2786 0.283821 23.6288 0.13724 25.0491L0.105927 25.3533L0.18563 25.5546C0.813348 29.4107 2.16723 33.1666 5.76888 35.8591C11.2286 40.55 18.366 40.856 24.3326 38.7593C24.5527 38.682 24.768 38.607 24.9789 38.5335C26.5797 37.9759 27.9258 37.507 29.163 36.7816C30.6121 35.9316 31.8706 34.7633 33.3884 32.8119Z" fill="#C4D049"/>
+            <path d="M28.5703 21.3217C26.0591 21.3632 22.152 22.1284 16.0422 21.2861C18.3336 22.4382 19.7625 23.528 21.4674 25.4604C22.0342 26.0248 22.0457 27.0076 21.4674 27.5687C21.1916 27.8576 20.8083 28.0003 20.4233 28.0003C20.0368 28.0003 19.6485 27.8559 19.3693 27.5687C19.0968 27.3064 18.8225 27.0458 18.5416 26.7918C16.9473 25.4421 15.1846 24.2883 13.3292 23.3321C12.7263 23.0317 12.1166 22.7494 11.5021 22.4772C10.4563 21.9625 8.92148 21.5857 8.68355 20.2609C8.52827 19.1686 9.46996 18.5344 10.4331 18.4033C10.9998 18.2721 11.5532 18.1144 12.1034 17.9268C14.1734 17.1615 16.2287 16.3381 18.2095 15.3569C19.9244 14.5502 21.4873 13.4246 23.222 12.6709C23.4995 12.6294 23.6598 12.9249 23.6598 13.1656C23.6284 14.0372 23.0717 14.7859 22.5331 15.4317C21.3733 16.6419 17.8725 17.9025 16.4072 18.7309L22.2476 18.4746L28.453 18.4033C29.3088 18.3468 30.0241 19.0424 29.9994 19.904C29.9762 20.6843 29.3468 21.3085 28.5703 21.3217Z" fill="#3B4D2B"/>
+          </svg>
+        </div>
+        <div class="swiper-button-next custom-pdp__prev-btn-next">
+          <svg width="39" height="40" viewBox="0 0 39 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M33.3884 32.8119L33.5256 32.6355L33.5317 32.6164C35.4211 30.7299 36.8686 27.6581 37.768 24.5595C38.6975 21.3567 39.1148 17.8728 38.7133 15.2209L38.7125 15.2144L38.7117 15.208C37.3533 6.82254 31.0887 1.01671 22.83 0.00919464L22.7545 0H22.6786C15.1071 0.000399768 7.16124 2.36086 2.24651 9.2333C0.287319 11.8179 -0.0406548 14.4283 0.00373608 17.0369C0.0176447 17.8528 0.0703629 18.7167 0.122749 19.5736C0.151149 20.0384 0.179383 20.5012 0.201204 20.953C0.265333 22.2786 0.283821 23.6288 0.13724 25.0491L0.105927 25.3533L0.18563 25.5546C0.813348 29.4107 2.16723 33.1666 5.76888 35.8591C11.2286 40.55 18.366 40.856 24.3326 38.7593C24.5527 38.682 24.768 38.607 24.9789 38.5335C26.5797 37.9759 27.9258 37.507 29.163 36.7816C30.6121 35.9316 31.8706 34.7633 33.3884 32.8119Z" fill="#C4D049"/>
+            <path d="M10.0962 21.3217C12.6074 21.3632 16.5145 22.1284 22.6243 21.2861C20.3329 22.4382 18.904 23.528 17.1991 25.4604C16.6323 26.0248 16.6208 27.0076 17.1991 27.5687C17.4749 27.8576 17.8582 28.0003 18.2432 28.0003C18.6297 28.0003 19.018 27.8559 19.2972 27.5687C19.5698 27.3064 19.844 27.0458 20.1249 26.7918C21.7192 25.4421 23.4819 24.2883 25.3373 23.3321C25.9402 23.0317 26.5499 22.7494 27.1644 22.4772C28.2102 21.9625 29.745 21.5857 29.983 20.2609C30.1382 19.1686 29.1965 18.5344 28.2334 18.4033C27.6667 18.2721 27.1133 18.1144 26.5631 17.9268C24.4931 17.1615 22.4378 16.3381 20.457 15.3569C18.7421 14.5502 17.1792 13.4246 15.4445 12.6709C15.167 12.6294 15.0067 12.9249 15.0067 13.1656C15.0381 14.0372 15.5949 14.7859 16.1334 15.4317C17.2932 16.6419 20.794 17.9025 22.2593 18.7309L16.4189 18.4746L10.2135 18.4033C9.35775 18.3468 8.64238 19.0424 8.66713 19.904C8.69027 20.6843 9.31972 21.3085 10.0962 21.3217Z" fill="#3B4D2B"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  {%- endif -%}
+{%- endif -%}
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var swiper = new Swiper('.custom-pdp__prev-swiper', {
+      slidesPerView: 5,
+      spaceBetween: 10,
+      navigation: {
+        nextEl: '.swiper-button-next.custom-pdp__prev-btn-next',
+        prevEl: '.swiper-button-prev.custom-pdp__prev-btn-prev',
+      },
+      breakpoints: {
+        480: { slidesPerView: 2, spaceBetween: 12 },
+        768: { slidesPerView: 5, spaceBetween: 14 },
+      },
+    });
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Previously Bought",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 220,
+      "step": 4,
+      "unit": "px",
+      "label": "Desktop Padding Top",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 220,
+      "step": 4,
+      "unit": "px",
+      "label": "Desktop Padding Bottom",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Mobile Padding Top",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Mobile Padding Bottom",
+      "default": 20
+    }
+  ],
+  "presets": [
+    {
+      "name": "Previously Bought"
+    }
+  ]
+}
+{% endschema %}
